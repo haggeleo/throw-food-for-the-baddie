@@ -80,8 +80,36 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <script>
 const $=s=>document.querySelector(s),cv=$('#c'),ctx=cv.getContext('2d');
 const RAR=['Common','Uncommon','Rare','Epic','Legendary','Secret'],RC=['#c3cad6','#5ee06a','#4da6ff','#b36bff','#ffb52e','#ff4fa3'];
-const F=[['🍎','Apple',0,0,1],['🥕','Carrot',0,60,1.2],['🍞','Bread',0,150,1.4],['🍊','Orange',1,400,1.8],['🍌','Banana',1,700,2],['🧀','Cheese',1,1000,2.3],['🍔','Burger',2,3000,3],['🍕','Pizza',2,4500,3.4],['🍩','Donut',2,7000,3.8],['🍣','Sushi',3,20000,5],['🍗','Drumstick',3,30000,5.5],['🎂','Cake',4,100000,7],['🍉','Watermelon',4,150000,8],['🌶️','Cosmic Chili',5,1e6,12],['🥭','Mythic Mango',5,2.5e6,15],
-['🍇','Grapes',0,250,1.5],['🍍','Pineapple',1,1500,2.7],['🥥','Coconut',2,12000,4.4],['🍦','Ice Cream',3,50000,6.2],['🥩','Steak',3,70000,6.8],['🦞','Lobster',4,300000,9.5],['🍑','Peach',4,500000,10.5],['🍈','Star Melon',5,5e6,18],['🍒','Cherry Comet',5,1.2e7,22],['🥝','Kiwi Nova',5,3e7,27],['🍋','Solar Lemon',5,8e7,33],['🌽','Galaxy Corn',5,2e8,40]].map((a,i)=>({id:i,e:a[0],n:a[1],r:a[2],p:a[3],pw:a[4]}));
+
+const F=[
+['🍎','Apple',0,0,1],
+['🥕','Carrot',0,60,1.1],
+['🍞','Bread',0,150,1.2],
+['🍇','Grapes',0,250,1.3],
+['🍊','Orange',1,400,1.4],
+['🍌','Banana',1,700,1.5],
+['🧀','Cheese',1,1000,1.6],
+['🍍','Pineapple',1,1500,1.8],
+['🍔','Burger',2,3000,2],
+['🍕','Pizza',2,4500,2.2],
+['🍩','Donut',2,7000,2.4],
+['🥥','Coconut',2,12000,2.7],
+['🍣','Sushi',3,20000,3],
+['🍗','Drumstick',3,30000,3.3],
+['🍦','Ice Cream',3,50000,3.6],
+['🥩','Steak',3,70000,4],
+['🎂','Cake',4,100000,4.5],
+['🍉','Watermelon',4,150000,5],
+['🦞','Lobster',4,300000,5.5],
+['🍑','Peach',4,500000,6],
+['🌶️','Cosmic Chili',5,1e6,7],
+['🥭','Mythic Mango',5,2.5e6,8],
+['🍈','Star Melon',5,5e6,10],
+['🍒','Cherry Comet',5,1.2e7,12],
+['🥝','Kiwi Nova',5,3e7,15],
+['🍋','Solar Lemon',5,8e7,18],
+['🌽','Galaxy Corn',5,2e8,20]
+].map((a,i)=>({id:i,e:a[0],n:a[1],r:a[2],p:a[3],pw:a[4]}));
 const B=[['Blobbo',0,0,'#7be36b',0],['Grumpkin',0,0,'#ff9d3d',1],['Snitchy',0,1,'#b07cff',2],['Dusty',1,0,'#d9b36a',3],['Scorpa',1,1,'#ff6a5e',1],['Pharaoof',1,2,'#ffd23f',0],['Frostbite',2,1,'#6fe0ff',2],['Snowl',2,2,'#f2fbff',3],['Glacius',2,3,'#5b8cff',1],['Embero',3,2,'#ff7a2e',1],['Magmaw',3,3,'#d9362e',0],['Infernix',3,4,'#ff3b6b',3],['Voidling',4,3,'#7a4dff',2],['Nebulord',4,4,'#c04dff',3],['Glitchy',4,5,'#2effd0',0],
 ['Gumdrop',5,1,'#ff7ac8',2],['Lollie',5,2,'#ffb347',3],['Sprinkz',5,3,'#8af0ff',0],['Bubblo',6,1,'#6fd0ff',2],['Krakey',6,2,'#ff6a9a',1],['Anglo',6,4,'#ffe14d',3],['Nimbo',7,2,'#dfe9ff',2],['Zephyra',7,3,'#9ff5d8',0],['Stormy',7,4,'#7a8cff',1],['Pixelo',8,2,'#ff4fd8',0],['Synthy',8,4,'#4dffea',3],['Chromix',8,5,'#ffffff',1],['Quasar',9,3,'#ff9de2',2],['Pulsarr',9,4,'#5af0ff',3],['Omegon',9,5,'#ffd84d',1]].map((a,i)=>({id:i,n:a[0],bi:a[1],r:a[2],c:a[3],d:a[4]}));
 const BI=[{n:'🌳 Meadow',s:0,a:'#6cc8ff',b:'#e3f7ff',g:'#62d65a',h:'#8be58a',d:'#3fae45'},{n:'🏜️ Dusty Dunes',s:1000,a:'#ff9d5c',b:'#ffe7b0',g:'#e7c26a',h:'#e0b060',d:'#c99645'},{n:'❄️ Frozen Peaks',s:2500,a:'#8cc8ff',b:'#eaf8ff',g:'#eaf6ff',h:'#bcdcf5',d:'#8fbde0'},{n:'🌋 Volcano Rim',s:4500,a:'#4a1a2a',b:'#ff8a3a',g:'#4a3a3e',h:'#7a3a30',d:'#5a2a28'},{n:'🌌 The Void',s:7000,a:'#0c0624',b:'#4a2a8a',g:'#2b2152',h:'#3d2a78',d:'#2f1f60'},
@@ -99,7 +127,7 @@ sv.up=Object.assign({bar:0,slots:0,luck:0,calm:0,pow:0,coin:0,inc:0,net:0,mut:0,
 sv.throwPower=Math.max(1,Math.min(100,Number(sv.throwPower)||100));
 sv.ownMut=sv.ownMut||{};sv.inv=sv.inv||[];sv.pen=sv.pen.map(x=>typeof x=='number'?{i:x,m:0}:x);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch(e){}};
-const own=()=>Object.keys(sv.own).length,str=()=>Math.floor((10+sv.lv*5)*(1+.25*sv.rb)*(1+.1*sv.up.pow)),slots=()=>3+sv.up.slots,need=()=>6+sv.lv*3,cap=()=>30+10*sv.up.store,
+const own=()=>Object.keys(sv.own).length,str=()=>Math.floor((10+sv.lv*5)*(1+.25*sv.rb)*(1+.03*sv.up.pow)),slots=()=>3+sv.up.slots,need=()=>6+sv.lv*3,cap=()=>30+10*sv.up.store,
 inc=()=>sv.pen.reduce((a,x)=>a+INC[B[x.i].r]*MUT[x.m][1],0)*(1+.2*sv.up.inc)*(1+.5*sv.rb),val=o=>SELL[B[o.i].r]*MUT[o.m][1],rebReq=()=>125+75*sv.rb;
 const fmt=n=>{n=Math.floor(n);const u=['','K','M','B','T'];let i=0;while(n>=1000&&i<4){n/=1000;i++}return(i?n.toFixed(n<10?2:n<100?1:0):n)+u[i]};
 const bidx=m=>{let i=0;BI.forEach((b,j)=>{if(m>=b.s)i=j});return i};
@@ -150,8 +178,8 @@ S.arm=.9;ui();checkAch();save()}
 function addB(b,m){const first=!sv.own[b.id];sv.own[b.id]=(sv.own[b.id]||0)+1;const mk=b.id+'_'+(m||0);sv.ownMut[mk]=(sv.ownMut[mk]||0)+1;if(m)sv.mut++;const firstVariant=sv.ownMut[mk]===1;const o={i:b.id,m:m||0};let res='pen';
 if(sv.pen.length<slots())sv.pen.push(o);else if(sv.inv.length<cap()){sv.inv.push(o);res='inv'}else{res='sold';sv.coins+=val(o)}return{first,firstVariant,res}}
 function update(dt){S.t+=dt;acc+=dt;
-if(sv.at==2&&S.st==='idle'){S.ta+=dt;if(S.ta>1.4-.1*sv.up.aspd){S.ta=0;S.m=.8;doThrow()}}
-if(sv.ar==2){S.tt2+=dt;if(S.tt2>.3-.02*sv.up.aspd){S.tt2=0;train()}}
+if(sv.at==2&&S.st==='idle'){S.ta+=dt;if(S.ta>1.8-.08*sv.up.aspd){S.ta=0;S.m=.8;doThrow()}}
+if(sv.ar==2){S.tt2+=dt;if(S.tt2>.5-.025*sv.up.aspd){S.tt2=0;train()}}
 if(acc>=1){acc-=1;if(sv.pen.length){sv.coins+=inc();ui()}save()}
 dc+=(sv.coins-dc)*Math.min(1,dt*8);if(Math.abs(sv.coins-dc)<1)dc=sv.coins;$('#pc').textContent='🪙 '+fmt(dc);
 if(S.st==='idle'){S.m+=S.md*dt*1.1*(1-.06*sv.up.calm);if(S.m>=1){S.m=1;S.md=-1}if(S.m<=0){S.m=0;S.md=1}S.arm+=((-1-S.m*1.2)-S.arm)*Math.min(1,dt*14)}
