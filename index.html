@@ -66,6 +66,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <button class=btn onclick="go('idx','b')">📖<small>Index</small></button>
 <button class=btn onclick="go('daily')">🎁<small>Daily</small><i class=dot id=dd></i></button>
 <button class=btn onclick="go('ach')">🏆<small>Awards</small></button>
+<button class=btn onclick="go('lb','rb')">📊<small>Ranks</small></button>
 <button class=btn onclick="go('set')">⚙️<small>Settings</small></button>
 <button class="btn g" id=a1 onclick="tog('at')" style="display:none"></button>
 <button class="btn g" id=a2 onclick="tog('ar')" style="display:none"></button>
@@ -137,7 +138,7 @@ const bl=(k,m)=>{const i=bidx(m),n=BI[i+1];return n?mix(BI[i][k],n[k],Math.max(0
 const rnd=(a,b)=>a+Math.random()*(b-a),ease=t=>{const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
 let AC;function snd(f,d=.1,ty='sine',v=.12,sl=0){if(!sv.sound)return;try{AC=AC||new(window.AudioContext||webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+sl),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(t+d)}catch(e){}}
 const jingle=a=>a.forEach((f,i)=>setTimeout(()=>snd(f,.18,'triangle',.14),i*90));
-let W,H,sc,LW,LH,GY,dpr,cam=-110,dc=sv.coins,acc=0;const HX=110,PT=[];
+let W,H,sc,LW,LH,GY,dpr,cam=-110,dc=sv.coins,acc=0,bgLast=Date.now(),bgRem=0;const HX=110,PT=[];
 const S={st:'idle',m:0,md:1,arm:-1,tr:0,shake:0,zoom:1,ban:null,lbi:0,th:null,rx:null,t:0,combo:0,ta:0,tt2:0};
 function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;sc=Math.max(.4,Math.min(H/700,W/820));LW=W/sc;LH=H/sc;GY=LH*.7}
 addEventListener('resize',size);size();
@@ -153,6 +154,15 @@ function hot(){$('#hot').innerHTML=F.filter(f=>sv.foods[f.id]).sort((a,b)=>a.p-b
 const pick=i=>{sv.sel=i;hot();snd(500,.06);save()};
 function checkAch(){ACH.forEach((a,i)=>{if(!sv.ach[i]&&a[2]()){sv.ach[i]=1;sv.coins+=a[3];toast(`🏆 ${a[0]}! +${fmt(a[3])} 🪙`);jingle([523,659,784,1047])}})}
 function train(){sv.xp+=2+2*sv.up.bar;S.tr=1;snd(260+Math.random()*80,.07,'square',.06);burst(0,GY-60,4,'#9df',120,300,.4,4);while(sv.xp>=need()){sv.xp-=need();sv.lv++;toast(`⬆️ Level ${sv.lv}! Strength ${str()}`);confetti(0,GY-100);jingle([392,523,659,784]);checkAch()}ui()}
+/* silent bulk training used to catch up while the tab was in the background */
+function trainN(n){sv.xp+=n*(2+2*sv.up.bar);let g=0;while(sv.xp>=need()){sv.xp-=need();sv.lv++;g++}if(g){toast(`⬆️ Level ${sv.lv}! (+${g} while away)`);checkAch()}}
+/* browsers pause/slow background tabs, so we credit the elapsed real time (pen income + auto train) when it's detected */
+function bgCredit(){const now=Date.now(),gap=Math.min((now-bgLast)/1000,43200);bgLast=now;if(gap<1.2)return;
+if(sv.pen.length)sv.coins+=inc()*gap;
+if(sv.ar==2){const iv=Math.max(.15,.5-.025*sv.up.aspd),t=gap+bgRem,n=Math.floor(t/iv);bgRem=t-n*iv;if(n>0)trainN(n)}
+ui();save()}
+setInterval(()=>{if(Date.now()-bgLast>1500)bgCredit()},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-bgLast>1500)bgCredit()});
 let ti;const tb=$('#trb');tb.onpointerdown=e=>{e.preventDefault();train();clearInterval(ti);ti=setInterval(train,140)};
 ['pointerup','pointerleave','pointercancel'].forEach(v=>tb.addEventListener(v,()=>{clearInterval(ti);save()}));
 function doThrow(){if(S.st!=='idle'||M.style.display==='flex')return;const f=F[sv.sel],m=S.m,perf=m>=.84&&m<=.94,over=m>.94,fa=over?.55:.3+.7*m;
@@ -177,7 +187,7 @@ else if(k!=='hate')txt(X,GY-170,'Got away!','#ffb0b0',26);
 S.arm=.9;ui();checkAch();save()}
 function addB(b,m){const first=!sv.own[b.id];sv.own[b.id]=(sv.own[b.id]||0)+1;const mk=b.id+'_'+(m||0);sv.ownMut[mk]=(sv.ownMut[mk]||0)+1;if(m)sv.mut++;const firstVariant=sv.ownMut[mk]===1;const o={i:b.id,m:m||0};let res='pen';
 if(sv.pen.length<slots())sv.pen.push(o);else if(sv.inv.length<cap()){sv.inv.push(o);res='inv'}else{res='sold';sv.coins+=val(o)}return{first,firstVariant,res}}
-function update(dt){S.t+=dt;acc+=dt;
+function update(dt){{const nw=Date.now();if(nw-bgLast>1500)bgCredit();else bgLast=nw}S.t+=dt;acc+=dt;
 if(sv.at==2&&S.st==='idle'){S.ta+=dt;if(S.ta>1.8-.08*sv.up.aspd){S.ta=0;S.m=.8;doThrow()}}
 if(sv.ar==2){S.tt2+=dt;if(S.tt2>.5-.025*sv.up.aspd){S.tt2=0;train()}}
 if(acc>=1){acc-=1;if(sv.pen.length){sv.coins+=inc();ui()}save()}
@@ -265,7 +275,7 @@ let last=performance.now();(function loop(n){const dt=Math.min(.05,(n-last)/1000
 let view=['',''];const M=$('#modal'),Pn=$('#panel');
 function closeM(){M.style.display='none';save()}
 const tabs=(v,arr,t)=>'<div class=tabs>'+arr.map(a=>`<button class="btn ${t==a[0]?'g':''}" onclick="go('${v}','${a[0]}')">${a[1]}</button>`).join('')+'</div>';
-const autoHtml=()=>[['at','🤖 Auto Throw',AT,'Throws for you automatically'],['ar','🏋️ Auto Train',AR,'Trains for you automatically']].map(a=>`<div class=row><div><b>${a[1]}</b><br><small>${a[3]}<br>Needs 1+ rebirth</small></div><button class="btn g" ${sv[a[0]]||sv.rb<1||sv.coins<a[2]?'disabled':''} onclick="buyA('${a[0]}',${a[2]})">${sv[a[0]]?'Owned ✅':sv.rb<1?'Rebirth first':'🪙 '+fmt(a[2])}</button></div>`).join('')+'<p><small>Upgrade ⚡ Auto Speed to make them faster. Toggle them with the Auto buttons on the main screen.</small></p>';
+const autoHtml=()=>[['at','🤖 Auto Throw',AT,'Throws for you automatically'],['ar','🏋️ Auto Train',AR,'Trains for you automatically']].map(a=>`<div class=row><div><b>${a[1]}</b><br><small>${a[3]}<br>Needs 1+ rebirth</small></div><button class="btn g" ${sv[a[0]]||sv.rb<1||sv.coins<a[2]?'disabled':''} onclick="buyA('${a[0]}',${a[2]})">${sv[a[0]]?'Owned ✅':sv.rb<1?'Rebirth first':'🪙 '+fmt(a[2])}</button></div>`).join('')+'<p><small>Upgrade ⚡ Auto Speed to make them faster. Toggle them with the Auto buttons on the main screen. Auto Train keeps working while this tab is in the background.</small></p>';
 const rebHtml=()=>`<p>♻️ Rebirths: <b>${sv.rb}</b><br>Each rebirth gives <b>+50% coins and pen income</b> and <b>+25% strength</b> forever, and unlocks Auto Throw and Auto Train.<br><small>Resets level, coins, foods and upgrades. Keeps baddies, storage, collection, awards and auto unlocks.</small></p><button class="btn y big" ${sv.lv>=rebReq()?'':'disabled'} onclick="rebirth()">${sv.lv<rebReq()?'Reach level '+rebReq():S.rc?'Tap again to CONFIRM':'♻️ REBIRTH'}</button>`;
 function go(v,t){view=[v,t];M.style.display='flex';snd(600,.05);const buy=`<button class="btn" style="float:right;padding:4px 12px" onclick="closeM()">✕</button>`;
 if(v==='shop'){let h=buy+`<h2>🛒 Shop <small>🪙 ${fmt(sv.coins)}</small></h2>`+tabs('shop',[['f','Foods'],['u','Upgrades'],['a','Auto'],['r','Rebirth']],t);
@@ -285,7 +295,7 @@ Pn.innerHTML=h+'</div>';Pn.querySelectorAll('canvas').forEach(k=>{const b=B[k.da
 if(v==='daily'){const ok=sv.last!==today(),yd=Date.parse(today())-Date.parse(sv.last)===864e5,ns=ok?(yd?sv.streak+1:1):sv.streak,rw=300*Math.min(ns,7)*sv.lv;
 Pn.innerHTML=buy+`<h2>🎁 Daily Reward</h2><p>Streak: <b>${sv.streak}</b> day(s). Come back every day for bigger rewards (max at day 7).</p><div class=row><span>Day ${ns} reward</span><b>🪙 ${fmt(rw)}</b></div><button class="btn y big" ${ok?'':'disabled'} onclick="claim(${ns},${rw})">${ok?'Claim!':'Come back tomorrow'}</button>`}
 if(v==='ach')Pn.innerHTML=buy+'<h2>🏆 Achievements</h2>'+ACH.map((a,i)=>`<div class=row style="opacity:${sv.ach[i]?1:.65}"><div><b>${sv.ach[i]?'✅':'🔒'} ${a[0]}</b><br><small>${a[1]}</small></div><b>🪙 ${fmt(a[3])}</b></div>`).join('');
-if(v==='set')Pn.innerHTML=buy+`<h2>⚙️ Settings</h2><div class=row>Sound <button class=btn onclick="sv.sound^=1;go('set')">${sv.sound?'On':'Off'}</button></div><div class=row>Screen shake <button class=btn onclick="sv.shake^=1;go('set')">${sv.shake?'On':'Off'}</button></div><div class=row style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>Throw strength</b><b id=throwPowerValue>${sv.throwPower}%</b></div><input aria-label="Throw strength" type="range" min="1" max="100" step="1" value="${sv.throwPower}" oninput="setThrowPower(this.value)" style="width:100%;margin-top:10px"><small>Adjust throw distance from 1% to 100%. 100% is normal and maximum strength.</small></div><div class=row>Reset all progress <button class=btn onclick="if(S.rs){localStorage.removeItem(KEY);location.reload()}else{S.rs=1;this.textContent='Sure?'}">Reset</button></div><p><small>Controls: Space/Enter = throw · T = train · 1–9 = pick food.<br>Single-player only: online features need a game server.</small></p>`}
+if(v==='set')Pn.innerHTML=buy+`<h2>⚙️ Settings</h2><div class=row>Sound <button class=btn onclick="sv.sound^=1;go('set')">${sv.sound?'On':'Off'}</button></div><div class=row>Screen shake <button class=btn onclick="sv.shake^=1;go('set')">${sv.shake?'On':'Off'}</button></div><div class=row style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>Throw strength</b><b id=throwPowerValue>${sv.throwPower}%</b></div><input aria-label="Throw strength" type="range" min="1" max="100" step="1" value="${sv.throwPower}" oninput="setThrowPower(this.value)" style="width:100%;margin-top:10px"><small>Adjust throw distance from 1% to 100%. 100% is normal and maximum strength.</small></div><div class=row>Reset all progress <button class=btn onclick="if(S.rs){localStorage.removeItem(KEY);location.reload()}else{S.rs=1;this.textContent='Sure?'}">Reset</button></div><p><small>Controls: Space/Enter = throw · T = train · 1–9 = pick food.</small></p>`}
 function buyF(i){const f=F[i];if(sv.foods[i])pick(i);else if(sv.coins>=f.p){sv.coins-=f.p;sv.foods[i]=1;sv.sel=i;jingle([523,659,784]);toast(`${f.e} ${f.n} unlocked!`);checkAch()}hot();ui();go('shop','f');save()}
 function buyU(k){const u=UPS.find(a=>a[0]===k),l=sv.up[k],cost=upc(u,l);if(sv.coins>=cost&&l<u[4]){sv.coins-=cost;sv.up[k]++;jingle([440,660]);ui()}go('shop','u');save()}
 function buyA(k,c){if(sv.rb>=1&&!sv[k]&&sv.coins>=c){sv.coins-=c;sv[k]=2;jingle([523,659,784,1047]);toast('🤖 Auto unlocked!');checkAch()}ui();go('shop','a');save()}
@@ -302,6 +312,40 @@ function claim(n,rw){sv.last=today();sv.streak=n;sv.coins+=rw;confetti(LW/2,LH/2
 $('#tb').onclick=doThrow;cv.addEventListener('pointerdown',doThrow);
 addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();doThrow()}if(e.key==='t')train();if(e.key==='Escape')closeM();const n=+e.key;if(n>0){const l=F.filter(f=>sv.foods[f.id]).sort((a,b)=>a.p-b.p);if(l[n-1])pick(l[n-1].id)}});
 if(!sv.foods[sv.sel])sv.sel=0;hot();ui();checkAch();
+</script>
+<script>
+/* ===== Leaderboard + required player name (runs after the game script) =====
+   Set LB_URL to your running server.js, e.g. 'https://scores.yourdomain.com'.
+   Leave it empty and the board shows only your own stats (nothing fake). */
+(()=>{
+const LB_URL='https://snackleaderboard.leo-hagberg.workers.dev';
+const STATS=[['rb','♻️ Rebirths'],['lv','⭐ Level'],['coins','🪙 Coins'],['baddies','🐾 Baddies'],['best','🎯 Best throw']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okName=n=>/^[A-Za-z0-9_ ]{3,16}$/.test(n);
+if(!sv.pid){sv.pid=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);save()}
+const mine=()=>{sv.maxLv=Math.max(sv.maxLv||0,sv.lv);sv.maxCoins=Math.max(sv.maxCoins||0,Math.floor(sv.coins));return{rb:sv.rb,lv:sv.maxLv,coins:sv.maxCoins,baddies:own(),best:Math.floor(sv.best)}};
+async function send(){if(!LB_URL||!sv.name)return 0;try{const r=await fetch(LB_URL+'/score',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:sv.pid,name:sv.name,stats:mine()}),keepalive:true});return r.status}catch(e){return 0}}
+function askName(msg){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:20;background:rgba(0,0,15,.88);display:flex;align-items:center;justify-content:center;padding:12px';
+ d.innerHTML=`<div style="background:linear-gradient(#3b3b86,#262660);border:3px solid #8f8fff;border-radius:18px;padding:18px;max-width:380px;width:100%;text-align:center"><h2 style="margin:0 0 8px">Choose your name</h2><p style="margin:0 0 10px">This is how you appear on the leaderboards.<br><small>3–16 letters, numbers, spaces or _</small></p><input id=nmi maxlength=16 autocomplete=off placeholder="Your name" style="width:100%;font:inherit;font-size:20px;padding:10px;border-radius:12px;border:0;text-align:center;user-select:text"><div id=nme style="color:#ffb0b0;min-height:24px;margin:6px 0">${msg||''}</div><button class="btn y big" id=nmb>Play!</button></div>`;
+ document.body.appendChild(d);const i=d.querySelector('#nmi'),e=d.querySelector('#nme'),b=d.querySelector('#nmb');
+ i.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter')b.click()});setTimeout(()=>i.focus(),50);
+ b.onclick=async()=>{const n=i.value.trim().replace(/\s+/g,' ');if(!okName(n)){e.textContent='Use 3–16 letters, numbers, spaces or _';return}
+  b.disabled=true;sv.name=n;const st=await send();b.disabled=false;
+  if(st===409){sv.name=null;e.textContent='That name is taken — try another';return}
+  if(st===400){sv.name=null;e.textContent='That name is not allowed';return}
+  save();d.remove();toast('Welcome, '+n+'!')}}
+async function lbPanel(t){view=['lb',t];M.style.display='flex';
+ const head=`<button class="btn" style="float:right;padding:4px 12px" onclick="closeM()">✕</button><h2>📊 Leaderboards</h2><div class=tabs>${STATS.map(a=>`<button class="btn ${t==a[0]?'g':''}" onclick="go('lb','${a[0]}')">${a[1]}</button>`).join('')}</div><p>Playing as <b>${esc(sv.name||'?')}</b></p>`;
+ if(!LB_URL){const m=mine();Pn.innerHTML=head+'<p>⚠️ <b>Global leaderboard not connected.</b> Set <code>LB_URL</code> in the leaderboard script at the bottom of this file to your server (server.js). Until then nothing is shared between players.</p><h3>Your stats (this device only)</h3>'+STATS.map(a=>`<div class=row><span>${a[1]}</span><b>${fmt(m[a[0]])}</b></div>`).join('');return}
+ Pn.innerHTML=head+'<p>Loading…</p>';await send();
+ try{const d=await(await fetch(`${LB_URL}/top?stat=${t}&id=${encodeURIComponent(sv.pid)}`)).json();if(view[0]!=='lb'||view[1]!==t)return;
+  const rows=d.top.map((p,i)=>`<div class=row style="${p.name===sv.name?'outline:2px solid #ffd23f':''}"><span>${['🥇','🥈','🥉'][i]||'#'+(i+1)} ${esc(p.name)}</span><b>${fmt(p.score)}</b></div>`).join('');
+  Pn.innerHTML=head+(rows||'<p>No scores yet — be the first!</p>')+(d.me?`<p>Your rank: <b>#${d.me.rank}</b> (${fmt(d.me.score)})</p>`:'')}
+ catch(e){Pn.innerHTML=head+'<p>Could not reach the leaderboard server. Try again in a moment.</p>'}}
+const g0=go;go=function(v,t){return v==='lb'?lbPanel(t||'rb'):g0(v,t)};
+if(!sv.name)askName();
+setInterval(send,30000);addEventListener('visibilitychange',()=>{if(document.hidden)send()});
+})();
 </script>
 </body>
 </html>
